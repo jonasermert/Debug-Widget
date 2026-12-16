@@ -1,0 +1,9 @@
+pre-commit:
+  commands:
+    format:
+      glob: "*.dart"
+      run: dart format --output=none --set-exit-if-changed {staged_files}
+pre-push:
+  commands:
+    verify:
+      run: flutter analyze && flutter test && (cd example && flutter test)

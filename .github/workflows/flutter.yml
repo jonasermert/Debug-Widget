@@ -1,0 +1,31 @@
+name: Flutter package
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub
+      - run: flutter test --no-pub
+        working-directory: example
+      - run: flutter build web --debug --no-pub
+        working-directory: example
+      - run: dart pub publish --dry-run
