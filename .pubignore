@@ -1,0 +1,16 @@
+.*
+**/.*
+**/build/
+**/coverage/
+**/pubspec.lock
+**/pubspec_overrides.yaml
+**/doc/api/
+**/*.log
+**/*.iml
+**/*.jks
+**/*.keystore
+**/key.properties
+example/android/
+example/ios/
+lefthook.yml
+CONTRIBUTING.md
