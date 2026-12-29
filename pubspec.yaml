@@ -1,6 +1,6 @@
 name: debug_widget_outline
 description: Inspect Flutter layouts with scoped outlines for a single box or its descendants, adjustable depth, stroke width and optional size labels.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/jonasermert/Debug-Widget
 topics:
   - flutter
