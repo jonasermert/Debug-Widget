@@ -1,3 +1,9 @@
+## 0.1.1
+
+- Rewrote the README as a full guide with images, an option table, FAQ and troubleshooting.
+- Linked the source repository and the issue tracker on pub.dev.
+- No changes to the library.
+
 ## 0.1.0
 
 - Extracted `DebugWidget` from the original application into a Flutter library.
