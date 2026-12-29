@@ -12,5 +12,6 @@
 **/key.properties
 example/android/
 example/ios/
+docs/
 lefthook.yml
 CONTRIBUTING.md

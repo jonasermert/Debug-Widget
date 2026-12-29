@@ -1,165 +1,253 @@
-# DebugWidget · Flutter layout inspection
+# Debug Widget Outline
 
-**[Two-minute demo](#two-minute-demo) · [Installation](#installation) · [API](#api) · [Tests](#tests)**
+[![pub package](https://img.shields.io/pub/v/debug_widget_outline.svg)](https://pub.dev/packages/debug_widget_outline)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Why is a button wider than its label? Wrap the padded button in `DebugWidget` and set `maxDepth: 1`. The outer line marks the space allocated to the padding. The inner line shows where the button starts. Change the padding and watch the gap move.
+![Debug Widget Outline · See the boxes behind your layout.](docs/images/banner.svg)
 
-```dart
-import 'package:debug_widget_outline/debug_widget_outline.dart';
-import 'package:flutter/widgets.dart';
+**Debug Widget Outline** draws the edges of the boxes in one part of your app. Wrap a widget in `DebugWidget` to answer three questions. Where does the extra space come from? How wide is this child really? Which box is larger than it looks?
 
-const address = DebugWidget(
-  maxDepth: 1,
-  strokeWidth: 2,
-  child: Padding(
-    padding: EdgeInsets.all(16),
-    child: Text('Delivery address'),
-  ),
-);
-```
+- **Only where you need it.** Outline a single box, a few levels or everything below it. The rest of the app stays as it is.
+- **Nothing moves.** The lines are drawn on top. They add no padding, and taps still reach your widget.
+- **Sizes at a glance.** A badge shows width and height in logical pixels.
+- **Gone in release.** Profile and release builds contain your widget without outlines.
 
-Place `address` inside a `Center` in an existing Flutter screen. The default red strokes sit inside the boxes. They add no padding, and taps still reach the child.
+It has no dependencies besides Flutter and runs on Android, iOS, web, Windows, macOS and Linux.
+
+<img src="docs/images/layout-lab.gif" width="420" alt="Animation: in the Layout lab, the padding of a button grows, the outlines switch between root, all and one level, and the button is tapped while outlined.">
+
+*The [example app](example/lib/main.dart). The gap between the two outlines is the padding.*
+
+## Table of contents
 
 <details open>
-<summary><strong>Contents</strong></summary>
+<summary><strong>Chapter overview</strong></summary>
 
-1. **Explore** · [Two-minute demo](#two-minute-demo) · [FAQ](#faq)
-2. **Integrate** · [Installation](#installation) · [API](#api) · [Practical examples](#practical-examples)
-3. **Understand** · [Tech stack](#tech-stack) · [Rendering flow](#rendering-flow) · [Limits](#limits)
-4. **Verify** · [Tests](#tests) · [Troubleshooting](#troubleshooting) · [License](#license)
+1. **Get started**
+   - [Quick start](#quick-start)
+   - [Installation](#installation)
+   - [Run the demo](#run-the-demo)
+
+2. **Inspect a layout**
+   - [Choose the depth](#choose-the-depth)
+   - [Compare two boxes](#compare-two-boxes)
+   - [Show the size](#show-the-size)
+   - [Switch the outlines on and off](#switch-the-outlines-on-and-off)
+   - [All options](#all-options)
+
+3. **Understand the package**
+   - [Which tool to use](#which-tool-to-use)
+   - [How it works](#how-it-works)
+   - [Known limits](#known-limits)
+   - [FAQ](#faq)
+   - [Troubleshooting](#troubleshooting)
+
+4. **Follow the project**
+   - [Development and tests](#development-and-tests)
+   - [Migration](#migration)
+   - [Changelog](CHANGELOG.md)
+   - [License](#license)
 
 </details>
 
-## Two-minute demo
+## Quick start
 
-From a source checkout, start the example in debug mode.
+1. Add the package:
 
-```sh
-flutter pub get
-cd example
-flutter run -d chrome
-```
+   ```sh
+   flutter pub add debug_widget_outline
+   ```
 
-| Try this in Layout lab | What to look for |
-| --- | --- |
-| Select **Root** | One frame around the preview |
-| Select **One level** | Another frame around the button's outer box |
-| Drag **Padding** from 24 to 40 | The gap grows by 16 logical pixels on each side |
-| Select **All** | Internal button boxes become visible. Several can overlap |
-| Tap the button twice, then turn off **Show outlines** | The counter stays at two and the button remains interactive |
-| Turn the outlines back on and toggle **Show size** | The small badge reports the outer width and height |
+2. Wrap the widget you want to inspect:
 
-The checkout also includes Android and iOS runners. Use `flutter devices` and replace `chrome` with a device ID. The published archive omits native runner files to keep it small.
+   ```dart
+   import 'package:debug_widget_outline/debug_widget_outline.dart';
+   import 'package:flutter/widgets.dart';
 
-## FAQ
+   class Address extends StatelessWidget {
+     const Address({super.key});
 
-**Will customers see the overlay?** In profile and release builds, the widget returns its child directly. In debug builds, `enabled: false` keeps the child's state in place while switching off the extra painting.
+     @override
+     Widget build(BuildContext context) => const DebugWidget(
+       maxDepth: 1,
+       child: Padding(
+         padding: EdgeInsets.all(16),
+         child: Text('Delivery address'),
+       ),
+     );
+   }
+   ```
 
-**Does this turn on Flutter's global debug paint?** No. Only the subtree you wrap is inspected.
+3. Place `Address` inside a `Center` on a page of your app and run it in debug mode.
 
-**Does each line correspond to a widget?** A line represents a render box. A widget may build several boxes or none of its own. Two boxes with the same bounds can look like a single line.
+You see two red outlines. The outer one is the padding, the inner one is the text. Change the padding, and the gap between them changes with it.
 
 ## Installation
 
-For a local checkout, put the package and your application in adjacent directories and add the path to your app's `pubspec.yaml`. Adjust the directory name to match your checkout.
+| Requirement | Version |
+| --- | --- |
+| Flutter | 3.32 or later |
+| Dart | 3.8 or later |
+
+`flutter pub add` writes the dependency for you. To add it by hand, edit `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  flutter:
-    sdk: flutter
-  debug_widget_outline:
-    path: ../Debug-Widget
+  debug_widget_outline: ^0.1.0
 ```
 
-Run `flutter pub get`. Once the package is available on pub.dev, use `flutter pub add debug_widget_outline` for the hosted dependency.
+### Run the demo
 
-**Migrating from the original helper** — Replace the local file import with `package:debug_widget_outline/debug_widget_outline.dart`. Existing `DebugWidget(child: ...)` and `color` arguments still work. Remove the copied class to avoid conflicting imports.
+**Layout lab** lets you change the padding, depth, stroke and size badge of a live preview. It needs Flutter 3.47 or later.
 
-## API
+```sh
+git clone https://github.com/jonasermert/Debug-Widget.git
+cd Debug-Widget/example
+flutter run -d chrome
+```
 
-| Argument | Default | Behavior |
-| --- | --- | --- |
-| `child` | Required | Flutter widget with a box at its root |
-| `enabled` | `true` | Controls the overlay in debug mode |
-| `color` | `Color(0xFFF44336)` | Outline and badge background |
-| `strokeWidth` | `1.0` | Positive, finite width in logical pixels |
-| `maxDepth` | `0` | Zero marks the root. Positive values add render levels. `null` visits the full subtree |
-| `showSize` | `false` | Shows the root dimensions to one decimal place if the badge fits |
+It also runs on Android and iOS. `flutter devices` lists the IDs you can use instead of `chrome`.
 
-## Practical examples
+| Try this | What to look for |
+| --- | --- |
+| Drag **Padding** from 24 to 40 | The gap grows by 16 logical pixels on each side |
+| Select **Root**, then **All** | First only the outer frame, then also the boxes inside the button |
+| Tap the button, then turn off **Show outlines** | The button works, and the counter keeps its value |
 
-### Compare two specific boxes
+## Choose the depth
 
-To see just the two edges that matter, assign different colors to nested wrappers. This also works when several intermediate render objects make the depth difficult to predict.
+![Three times the same delivery card. With maxDepth 0 only the card is outlined, with 2 also the row, the icon and the text column, with null every single text too.](docs/images/depth.png)
+
+`maxDepth` sets how many levels below the wrapped widget are outlined.
 
 ```dart
-const comparison = DebugWidget(
-  color: Color(0xFF1565C0),
+const DebugWidget(
+  maxDepth: 2,
+  child: DeliveryCard(),
+)
+```
+
+| Value | Outlines |
+| --- | --- |
+| `0` | Only the wrapped widget. This is the default. |
+| `1`, `2`, … | That many levels of boxes below it as well |
+| `null` | Everything below it |
+
+A level is a render box, not a widget. One widget can create several boxes or none, so try the next value if a box you expect is missing.
+
+## Compare two boxes
+
+![Left: a green outline around the padding and a yellow one around the text Order total. Right: a row in which the expanded price is outlined and shows its size.](docs/images/compare.png)
+
+To see just the two edges that matter, nest two wrappers with different colors. You do not have to count levels.
+
+```dart
+const DebugWidget(
+  color: Color(0xFF75DFB4),
   child: Padding(
-    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+    padding: EdgeInsets.symmetric(horizontal: 40, vertical: 16),
     child: DebugWidget(
-      color: Color(0xFFE65100),
+      color: Color(0xFFF5C451),
       child: Text('Order total'),
     ),
   ),
-);
+)
 ```
 
-### Inspect a flexible child
+## Show the size
 
-Keep `Expanded` directly under its `Row`. The wrapper inside it sees the width remaining after the fixed portion is laid out.
+`showSize` adds a badge with the width and height of the wrapped widget. This tells you, for example, how much space an `Expanded` receives:
 
 ```dart
-const row = Row(
+const Row(
   children: [
     SizedBox(width: 80, child: Text('Total')),
     Expanded(
       child: DebugWidget(
         showSize: true,
-        child: SizedBox(height: 48, child: Center(child: Text('€24.00'))),
+        child: SizedBox(height: 64, child: Center(child: Text('€24.00'))),
       ),
     ),
   ],
-);
+)
 ```
 
-## Tech stack
+> **Keep `Expanded`, `Flexible` and `Positioned` outside.** They must be direct children of their `Row`, `Column` or `Stack`. Put `DebugWidget` inside them.
 
-| Component | Purpose |
+The badge appears only if it fits into the widget.
+
+## Switch the outlines on and off
+
+Leave the wrapper in place and control it with `enabled`, for example from a debug menu. The state of your widget is kept.
+
+```dart
+DebugWidget(
+  enabled: showOutlines,
+  child: const DeliveryCard(),
+)
+```
+
+## All options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `child` | required | The widget to inspect |
+| `enabled` | `true` | Whether outlines are drawn in debug builds |
+| `color` | `Color(0xFFF44336)`, red | Color of the outlines and the badge |
+| `strokeWidth` | `1` | Line width in logical pixels, greater than zero |
+| `maxDepth` | `0` | [Levels](#choose-the-depth) below the wrapped widget, `null` for all |
+| `showSize` | `false` | Whether the [size badge](#show-the-size) is shown |
+
+## Which tool to use
+
+| You want to | Use |
 | --- | --- |
-| Flutter ≥3.32 and Dart ≥3.8 within 3.x | Library SDK constraints. Flutter is the only runtime dependency |
-| Flutter ≥3.47 and Dart ≥3.13 within 3.x | Example app with Material 3 and `material_ui` |
-| `lib/debug_widget_outline.dart` | Public entry point exporting `DebugWidget` |
-| `lib/src/debug_widget.dart` | Render proxy, traversal, outline painting and size text |
-| `flutter_test` | Pixel checks and interactive widget tests |
+| Watch the boxes of one part while you work on it | `DebugWidget` |
+| See the boxes of the whole app at once | Flutter's `debugPaintSizeEnabled` |
+| Select a widget and explore the tree and its constraints | The Flutter Inspector in DevTools |
 
-## Rendering flow
+## How it works
 
-```mermaid
-flowchart TD
-  A[Build DebugWidget] --> B{Debug mode?}
-  B -->|No| C[Return child directly]
-  B -->|Yes| D[Lay out and paint child]
-  D --> E{Enabled and nonempty?}
-  E -->|No| F[Finish]
-  E -->|Yes| G[Draw root and selected descendants]
-  G --> H{Size requested and fits?}
-  H -->|Yes| I[Paint size badge]
-  H -->|No| F
-```
+1. `DebugWidget` lays out and paints your widget as usual.
+2. It then walks through the boxes below it, up to `maxDepth`, and draws the inner edge of each one. Rotated and scaled boxes are outlined as they appear on screen.
+3. The badge is drawn last. Everything is clipped to the bounds of the wrapped widget.
 
-The proxy paints its child first. It transforms each eligible box into the wrapper's coordinate space and clips the overlay to the outer bounds. Changing an inspection option requests a repaint. The existing child keeps its position and state.
+Changing an option only repaints. The layout is not calculated again.
 
-## Limits
+In profile and release builds, `DebugWidget` returns your widget directly.
 
-- Start with a small subtree. Unlimited depth visits many render objects and computes a transform for each box.
-- The overlay shows layout geometry. Inner clips, rounded corners and overlapping siblings can hide parts of the underlying content while the outlines remain visible.
-- An independently repainting layer can change between wrapper paints. For scrolling or animations, place the inspector inside the changing region.
-- The root must be a box. For slivers, wrap a box inside the sliver, such as a list item.
+## Known limits
 
-## Tests
+- With `maxDepth: null`, large parts of an app contain many boxes to visit. Start with a small part.
+- Outlines ignore inner clips, rounded corners and overlapping siblings. They can show edges you cannot see otherwise.
+- Areas that repaint on their own, such as scrolling lists or animations, can move away from their outlines. Place `DebugWidget` inside the moving part.
+- Slivers cannot be wrapped directly. Wrap a box inside the sliver instead, such as a list item.
 
-From the repository root, use a Flutter SDK that meets the example requirements.
+## FAQ
+
+**Will my users see the outlines?** No. They appear only in debug builds.
+
+**Do I have to remove `DebugWidget` before a release?** No, but it is good practice once you have found the problem.
+
+**Does it change my layout?** No. The lines are drawn inside the edges of each box and take up no space.
+
+**Does it turn on Flutter's debug painting?** No. Only the part you wrap is outlined.
+
+**Why do I see fewer lines than widgets?** Some widgets have no box of their own, and boxes of the same size share one line.
+
+## Troubleshooting
+
+| Problem | Solution |
+| --- | --- |
+| No outline | Run a debug build. Check that `enabled` is `true` and that the widget has a size. |
+| Only one line | Increase `maxDepth`. The boxes may also have the same size. |
+| The size badge is missing | The widget is too small for it. Make it larger while you inspect it. |
+| "Incorrect use of ParentDataWidget" | Move `DebugWidget` inside `Expanded`, `Flexible` or `Positioned`. |
+| Outlines lag behind while scrolling | Wrap a list item instead of the list. |
+
+## Development and tests
+
+Problems and ideas are welcome in the [issues](https://github.com/jonasermert/Debug-Widget/issues). Run these commands from the repository root, with a Flutter version that can run the [demo](#run-the-demo):
 
 ```sh
 flutter pub get
@@ -167,27 +255,21 @@ dart format --output=none --set-exit-if-changed lib test example/lib example/tes
 flutter analyze
 flutter test
 (cd example && flutter test)
-dart pub publish --dry-run
 ```
 
-| Coverage | Regression detected |
+| Area | What the tests check |
 | --- | --- |
-| Pixel sampling | Wrong stroke position, color, depth, width or badge visibility |
-| Transforms and offstage children | Misplaced lines or outlines from hidden descendants |
-| State and semantics | Lost state, blocked taps or missing accessibility labels |
-| Empty and tiny boxes | Paint failures at small dimensions |
-| Example interaction | Incorrect controls or a reset counter |
+| [Outlines](test/debug_widget_test.dart) | Position, color, depth and width of the lines, size badge |
+| [Transformed and hidden boxes](test/debug_widget_test.dart) | Correct positions, no lines for hidden widgets |
+| [Behavior](test/debug_widget_test.dart) | State, taps and screen reader labels, tiny and empty boxes |
+| [Layout lab](example/test/layout_lab_test.dart) | Controls of the demo, preserved counter |
 
-## Troubleshooting
+The images above show the real widget. [`render_images.dart`](example/tool/render_images.dart) creates them.
 
-| Symptom | Check |
-| --- | --- |
-| No outline | Use a debug build and check `enabled` and the child's size |
-| Only one line | Increase `maxDepth` or compare two differently sized boxes |
-| Missing size label | Give the root more space. The badge is skipped when it would overflow |
-| Parent data error | Move the wrapper inside `Expanded`, `Flexible` or `Positioned` |
-| Missing application entry point | Run `flutter run` from the `example` directory |
+## Migration
+
+If you copied `DebugWidget` into your project before it became a package, delete the copy and import `package:debug_widget_outline/debug_widget_outline.dart`. `DebugWidget(child: …)` and `color` work as before.
 
 ## License
 
-MIT © 2026 Jonas Ermert. See the included LICENSE file.
+[MIT](LICENSE)

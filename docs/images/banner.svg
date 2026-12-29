@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="420" viewBox="0 0 1440 420" role="img" aria-labelledby="title desc">
+<title id="title">Debug Widget Outline</title>
+<desc id="desc">Illustration of a card with an icon and three lines of text. Colored outlines mark the card and the boxes inside it. A badge shows the size of the card.</desc>
+<defs>
+<radialGradient id="glow"><stop stop-color="#292f36"/><stop offset="1" stop-color="#14171d"/></radialGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.25" fill="#c1ccdc" opacity=".14"/></pattern>
+</defs>
+<rect width="1440" height="420" rx="28" fill="url(#glow)"/>
+<rect width="1440" height="420" rx="28" fill="url(#grid)"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<text x="72" y="176" font-size="76" font-weight="700" fill="#f9fafb">Debug Widget</text>
+<text x="72" y="258" font-size="76" font-weight="700" fill="#ff9b8a">Outline</text>
+<text x="74" y="316" font-size="26" fill="#b5c3d6">See the boxes behind your layout.</text>
+<g fill="#3a424c">
+<rect x="700" y="80" width="640" height="260"/>
+<g fill="#c1ccdc"><circle cx="830" cy="210" r="56" opacity=".55"/><rect x="960" y="140" width="220" height="28" rx="6"/><rect x="960" y="196" width="310" height="20" rx="6" opacity=".55"/><rect x="960" y="252" width="150" height="20" rx="6" opacity=".55"/></g>
+</g>
+<g fill="none" stroke-width="4">
+<rect x="702" y="82" width="636" height="256" stroke="#ff9b8a"/>
+<rect x="762" y="142" width="136" height="136" stroke="#f5c451"/>
+<rect x="938" y="122" width="360" height="176" stroke="#f5c451"/>
+<path d="M948 132H1190V176H948zM948 186H1280V226H948zM948 242H1120V282H948z" stroke="#75dfb4"/>
+</g>
+<rect x="700" y="80" width="176" height="38" fill="#ff9b8a"/><text x="714" y="107" font-size="22" font-weight="700" fill="#14171d">320.0 × 130.0</text>
+</g>
+</svg>
